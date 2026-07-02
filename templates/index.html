@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WildVision AI — Enterprise Monitoring</title>
+    <meta name="description" content="WildVision AI Enterprise Wildlife Monitoring Dashboard — Real-time YOLOv8 detection, analytics, and conservation insights.">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app-container">
+
+<!-- ═══════════════════════════════════════════
+     SIDEBAR
+     ═══════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo">
+            <div class="logo-icon">🐾</div>
+            <div class="logo-text">
+                <h2>WildVision AI</h2>
+                <span>Enterprise Monitoring</span>
+            </div>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebar-nav">
+        <a href="#dashboard"     class="nav-link active" data-page="dashboard"><span class="nav-icon">📊</span> Dashboard</a>
+        <a href="#detection"     class="nav-link" data-page="detection"><span class="nav-icon">🎯</span> Wildlife Detection</a>
+        <a href="#dataset"       class="nav-link" data-page="dataset"><span class="nav-icon">📁</span> Dataset Management</a>
+        <a href="#analytics"     class="nav-link" data-page="analytics"><span class="nav-icon">📈</span> Visual Analytics</a>
+        <a href="#assistant"     class="nav-link" data-page="assistant"><span class="nav-icon">🤖</span> AI Assistant</a>
+        <a href="#insights"      class="nav-link" data-page="insights"><span class="nav-icon">🦁</span> Wildlife Insights</a>
+        <a href="#conservation"  class="nav-link" data-page="conservation"><span class="nav-icon">🌿</span> Conservation Recommendations</a>
+        <a href="#performance"   class="nav-link" data-page="performance"><span class="nav-icon">⚡</span> Model Performance</a>
+        <a href="#reports"       class="nav-link" data-page="reports"><span class="nav-icon">📋</span> Reports</a>
+        <a href="#settings"      class="nav-link" data-page="settings"><span class="nav-icon">⚙️</span> Settings</a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <button class="btn-start-monitoring" onclick="navigateTo('detection')">▶ Start Monitoring</button>
+        <div class="sidebar-utils">
+            <a href="https://github.com/mohameddeq7038/Automated-Detection-of-somali-Animal-Species" target="_blank"><span class="nav-icon">🐙</span> GitHub</a>
+            <a href="#"><span class="nav-icon">❓</span> Help Center</a>
+            <a href="#"><span class="nav-icon">💬</span> Support</a>
+            <a href="#"><span class="nav-icon">ℹ️</span> About Project</a>
+        </div>
+    </div>
+</aside>
+
+<!-- ═══════════════════════════════════════════
+     MAIN CONTENT
+     ═══════════════════════════════════════════ -->
+<main class="main-wrapper">
+
+    <!-- Top Bar -->
+    <header class="top-bar">
+        <div class="search-container">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" placeholder="Search detections, species, or reports..." id="global-search">
+            </div>
+        </div>
+        <div class="top-bar-actions">
+            <button class="top-bar-btn" title="Notifications" id="btn-notifications">🔔</button>
+            <button class="top-bar-btn" title="Settings" onclick="navigateTo('settings')">⚙️</button>
+            <button class="top-bar-btn" title="Toggle theme">🌙</button>
+            <div class="user-avatar" title="User">WV</div>
+        </div>
+    </header>
+
+    <!-- Content Area -->
+    <div class="content-area">
+
+    <!-- ═══════════════════════════════════════
+         PAGE 1: DASHBOARD
+         ═══════════════════════════════════════ -->
+    <section class="page active" data-page="dashboard" id="page-dashboard">
+        <div class="page-header">
+            <div>
+                <h1>System Overview</h1>
+                <p>Real-time monitoring and analytics from deployed edge nodes.</p>
+            </div>
+            <div class="page-actions">
+                <button class="btn btn-outline">📅 Last 24 Hours</button>
+                <button class="btn btn-outline" onclick="exportDetections()">⬇ Export Data</button>
+            </div>
+        </div>
+
+        <!-- Stat Cards -->
+        <div class="stats-grid" id="dashboard-stats">
+            <div class="stat-card">
+                <div class="stat-icon green">📡</div>
+                <span class="stat-badge green">↗ +12.5%</span>
+                <div class="stat-label">Total Detections</div>
+                <div class="stat-value" id="stat-total">—</div>
+                <div class="stat-sub" id="stat-total-sub">Loading...</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon purple">🐾</div>
+                <span class="stat-badge blue">42% Share</span>
+                <div class="stat-label">Most Detected Species</div>
+                <div class="stat-value" id="stat-species" style="font-size:1.6rem;">—</div>
+                <div class="stat-sub" id="stat-species-sub">Loading...</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon blue">🔒</div>
+                <span class="stat-badge green">YOLOv8-X</span>
+                <div class="stat-label">Model Accuracy</div>
+                <div class="stat-value" id="stat-accuracy">—</div>
+                <div class="stat-sub" id="stat-accuracy-sub">Loading...</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon amber">📊</div>
+                <div class="stat-label">Performance Metrics</div>
+                <div class="perf-mini-bars" id="perf-mini-bars">
+                    <div class="perf-mini-row"><span>mAP50</span><span>—</span></div>
+                    <div class="perf-mini-row"><span>Precision</span><span>—</span></div>
+                    <div class="perf-mini-row"><span>Recall</span><span>—</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Recent Detections -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Recent Detections</h3>
+                    <button class="btn btn-sm btn-outline">🔽 Filter</button>
+                </div>
+                <div class="recent-detections-table">
+                    <table class="data-table">
+                        <thead><tr>
+                            <th>ID</th><th>Species</th><th>Confidence</th>
+                            <th>Location</th><th>Time</th><th>Status</th>
+                        </tr></thead>
+                        <tbody id="recent-detections-body">
+                            <tr><td colspan="6" class="text-center text-muted" style="padding:30px;">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <a href="#" class="view-all-link" onclick="navigateTo('detection');return false;">View All Detections →</a>
+            </div>
+
+            <!-- Detection Trend + Live Feed -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Detection Trend</h3>
+                    <span style="font-size:0.75rem;color:var(--text-muted);">⋮</span>
+                </div>
+                <div class="trend-chart-area">
+                    <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;">Hourly activity volume across all deployed sensor nodes.</p>
+                    <div class="chart-container">
+                        <canvas id="chart-detection-trend" width="500" height="200"></canvas>
+                    </div>
+                </div>
+                <div class="live-indicator">
+                    <span class="live-dot"></span>
+                    <span>Live Feed Active</span>
+                    <span style="margin-left:auto;font-size:1.1rem;cursor:pointer;">⛶</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+         PAGE 2: WILDLIFE DETECTION
+         ═══════════════════════════════════════ -->
+    <section class="page" data-page="detection" id="page-detection">
+        <div class="page-header">
+            <div>
+                <h1>Detection Engine</h1>
+                <p>Upload media or connect a live feed to perform real-time bounding box identification and species classification.</p>
+            </div>
+            <div class="page-actions">
+                <button class="btn btn-primary hidden" id="btn-new-detection" onclick="clearDetection()">🔄 New Detection</button>
+                <button class="btn btn-outline" id="btn-live-feed">📹 Live Feed</button>
+            </div>
+        </div>
+
+        <!-- Upload Zone -->
+        <div class="upload-zone" id="upload-zone">
+            <div class="upload-icon">☁️</div>
+            <h3>Drag and drop assets here</h3>
+            <p>Supports Image (JPG, PNG), Video (MP4), or RSTP Streams</p>
+            <input type="file" id="file-input" accept="image/*" hidden>
+            <button class="btn btn-primary mt-16" onclick="document.getElementById('file-input').click()">Select File</button>
+        </div>
+
+        <!-- Webcam Section (hidden by default) -->
+        <div class="card hidden" id="webcam-section" style="margin-top:16px;">
+            <div class="card-header">
+                <h3>Live Webcam Feed</h3>
+                <button class="btn btn-sm btn-danger" id="stop-webcam-btn">Stop</button>
+            </div>
+            <div class="card-body" style="text-align:center;">
+                <video id="webcam-video" autoplay playsinline style="width:100%;max-width:600px;border-radius:var(--radius-sm);margin-bottom:12px;"></video>
+                <canvas id="webcam-canvas" hidden></canvas>
+                <br>
+                <button class="btn btn-primary" id="snap-btn">📸 Capture & Predict</button>
+            </div>
+        </div>
+
+        <!-- Vision Processor (hidden until prediction) -->
+        <div class="hidden" id="vision-results">
+            <!-- Processor Header -->
+            <div class="card" style="margin-top:20px;">
+                <div class="processor-header">
+                    <h3>Vision Processor</h3>
+                    <div class="engine-status"><span class="live-dot"></span> Engine Active</div>
+                </div>
+            </div>
+
+            <div class="detection-content" style="margin-top:16px;">
+                <div>
+                    <!-- Side-by-side images -->
+                    <div class="vision-processor">
+                        <div class="vision-panel">
+                            <div class="panel-label">Original Feed</div>
+                            <div class="panel-image">
+                                <img id="det-original-img" src="" alt="Original">
+                            </div>
+                        </div>
+                        <div class="vision-panel">
+                            <div class="panel-label">Processed Inference</div>
+                            <div class="panel-image" id="det-result-container">
+                                <div class="loading-overlay hidden" id="det-loading">
+                                    <div class="spinner"></div>
+                                    <span>Processing...</span>
+                                </div>
+                                <img id="det-result-img" src="" alt="Result" class="hidden">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Confidence Slider -->
+                    <div class="card" style="margin-top:16px;padding:16px 20px;">
+                        <label style="font-size:0.82rem;font-weight:600;color:var(--text-secondary);">
+                            Confidence Threshold: <span id="det-conf-value" class="text-accent">25%</span>
+                        </label>
+                        <input type="range" id="det-conf-slider" min="1" max="100" value="25" style="margin-top:8px;">
+                    </div>
+
+                    <!-- Detailed Inferences Log -->
+                    <div class="card" style="margin-top:16px;">
+                        <div class="card-header">
+                            <h3>Detailed Inferences Log</h3>
+                            <button class="btn btn-sm btn-outline" onclick="exportDetections()">Export CSV ⬇</button>
+                        </div>
+                        <table class="data-table">
+                            <thead><tr>
+                                <th>Timestamp</th><th>Entity Class</th><th>Confidence Score</th>
+                                <th>Bounding Box (X, Y, W, H)</th><th>Action</th>
+                            </tr></thead>
+                            <tbody id="inference-log-body">
+                                <tr><td colspan="5" class="text-center text-muted" style="padding:20px;">No inferences yet</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Current Frame Analysis -->
+                <div>
+                    <div style="font-size:0.82rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);margin-bottom:12px;">Current Frame Analysis</div>
+                    <div class="frame-analysis">
+                        <div class="frame-stat">
+                            <div>
+                                <div class="fs-label">Total Detected</div>
+                                <div class="fs-value" id="fs-total">00</div>
+                            </div>
+                            <div class="fs-icon">🎯</div>
+                        </div>
+                        <div class="frame-stat">
+                            <div>
+                                <div class="fs-label">Unique Species</div>
+                                <div class="fs-value" id="fs-unique">00</div>
+                            </div>
+                            <div class="fs-icon">🔗</div>
+                        </div>
+                        <div class="frame-stat highlight">
+                            <div>
+                                <div class="fs-label">Avg Confidence</div>
+                                <div class="fs-value text-accent" id="fs-conf">0.0<span style="font-size:1rem;">%</span></div>
+                            </div>
+                            <div class="fs-icon">✅</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+         PAGE 3: DATASET MANAGEMENT
+         ═══════════════════════════════════════ -->
+    <section class="page" data-page="dataset" id="page-dataset">
+        <div class="page-header">
+            <div>
+                <h1>Dataset Management</h1>
+                <p>Manage, curate, and analyze training data for the Savannah Ecosystem model v3.2.</p>
+            </div>
+            <div class="page-actions">
+                <button class="btn btn-outline" onclick="exportDetections()">⬇ Export Annotations</button>
+                <button class="btn btn-primary">⬆ Upload Dataset</button>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid" id="dataset-stats">
+            <div class="stat-card">
+                <div class="stat-icon blue">🖼️</div>
+                <div class="stat-label">Total Images</div>
+                <div class="stat-value" id="ds-total">—</div>
+                <div class="stat-sub text-accent" id="ds-total-sub"></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">📦</div>
+                <div class="stat-label">Training Set</div>
+                <div class="stat-value" id="ds-train">—</div>
+                <div class="stat-sub" id="ds-train-sub">80% of total</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon purple">✅</div>
+                <div class="stat-label">Validation Set</div>
+                <div class="stat-value" id="ds-val">—</div>
+                <div class="stat-sub" id="ds-val-sub">10% of total</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon amber">❓</div>
+                <div class="stat-label">Testing Set</div>
+                <div class="stat-value" id="ds-test">—</div>
+                <div class="stat-sub" id="ds-test-sub">10% of total</div>
+            </div>
+        </div>
+
+        <!-- Dataset Grid -->
+        <div class="dataset-grid">
+            <!-- Left: Quality + Class Distribution -->
+            <div>
+                <!-- Dataset Quality -->
+                <div class="card mb-20">
+                    <div class="card-header"><h3>Dataset Quality</h3></div>
+                    <div class="card-body">
+                        <div class="quality-gauge">
+                            <div class="gauge-circle">
+                                <canvas id="gauge-quality" width="160" height="160"></canvas>
+                                <div class="gauge-center">
+                                    <span class="gauge-value">92</span>
+                                    <span class="gauge-label">Excellent</span>
+                                </div>
+                            </div>
+                            <div class="quality-metrics">
+                                <div class="quality-metric-row"><span>Annotation Accuracy</span><span>96.4%</span></div>
+                                <div class="quality-metric-row"><span>Class Balance</span><span>Fair (81%)</span></div>
+                                <div class="quality-metric-row"><span>Image Resolution</span><span>High (4K Avg)</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Class Distribution -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Class Distribution</h3>
+                        <a href="#" class="text-accent" style="font-size:0.82rem;">View All →</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="class-dist-list" id="class-dist-list">
+                            <div class="loading-overlay"><div class="spinner"></div><span>Loading...</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Dataset Preview -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Dataset Preview</h3>
+                    <span style="font-size:0.78rem;color:var(--text-muted);">Recent annotated additions to the training pipeline.</span>
+                </div>
+                <div class="card-body">
+                    <div class="dataset-preview-grid" id="dataset-preview-grid">
+                        <div class="loading-overlay" style="grid-column:1/-1;"><div class="spinner"></div><span>Loading...</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+         PAGE 4: VISUAL ANALYTICS
+         ═══════════════════════════════════════ -->
+    <section class="page" data-page="analytics" id="page-analytics">
+        <div class="page-header">
+            <div>
+                <h1>Visual Analytics</h1>
+                <p>Comprehensive overview of wildlife detection models and field data.</p>
+            </div>
+            <div class="page-actions">
+                <button class="btn btn-outline" onclick="exportDetections()">⬇ Export</button>
+                <button class="btn btn-outline">📅 Last 30 Days</button>
+            </div>
+        </div>
+
+        <div class="analytics-grid">
+            <!-- Species Distribution -->
+            <div class="card">
+                <div class="card-header"><h3>Species Distribution</h3></div>
+                <div class="card-body" style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+                    <div class="chart-container" style="width:180px;height:180px;">
+                        <canvas id="chart-species-donut" width="180" height="180"></canvas>
+                    </div>
+                    <div id="species-legend" style="display:flex;flex-direction:column;gap:8px;"></div>
+                </div>
+            </div>
+
+            <!-- Detection Trends -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Detection Trends</h3>
+                    <div class="chart-toggle">
+                        <button class="active" onclick="loadTrends('daily',this)">Daily</button>
+                        <button onclick="loadTrends('weekly',this)">Weekly</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="chart-trends-line" width="500" height="220"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Geographic Hotspots -->
+        <div class="card mt-20">
+            <div class="map-container">
+                <div class="map-overlay"></div>
+                <div class="map-header">
+                    <h3>Geographic Hotspots</h3>
+                    <div class="map-legend">
+                        <span><span class="map-dot red"></span>High Density</span>
+                        <span><span class="map-dot green"></span>Conservation Zone</span>
+                    </div>
+                </div>
+                <div class="hotspot high-density" style="top:35%;left:50%;"></div>
+                <div class="hotspot conservation" style="top:55%;left:72%;"></div>
+                <div class="hotspot high-density" style="top:42%;left:38%;"></div>
+                <div class="hotspot conservation" style="top:62%;left:25%;"></div>
+                <div class="hotspot high-density" style="top:28%;left:62%;"></div>
+            </div>
+        </div>
+
+        <!-- Bottom Row -->
+        <div class="analytics-row">
+            <div class="card">
+                <div class="card-header"><h3>Confidence Distribution (50-100%)</h3></div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="chart-conf-dist" width="400" height="220"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h3>Frequency Analysis</h3></div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="chart-freq-analysis" width="400" height="220"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+         PAGE 5: AI ASSISTANT
+         ═══════════════════════════════════════ -->
+    <section class="page" data-page="assistant" id="page-assistant">
+        <div class="page-header">
+            <div>
+                <h1>Intelligence Hub</h1>
+                <p>Real-time analysis and actionable conservation directives.</p>
+            </div>
+        </div>
+
+        <div class="assistant-grid">
+            <!-- Left Column -->
+            <div class="assistant-left">
+                <!-- Active Species -->
+                <div class="card active-species-card">
+                    <div class="card-header">
+                        <h3>Active Species</h3>
+                        <span class="badge badge-green">Live</span>
+                    </div>
+                    <div class="card-body">
+                        <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:14px;">Last 24 Hours</p>
+                        <div class="species-list" id="active-species-list">
+                            <div class="loading-overlay"><div class="spinner"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Priority Alert -->
+                <div class="card priority-alert">
+                    <div class="card-body">
+                        <div class="alert-header">
+                            <span style="font-size:1.2rem;">⚠️</span>
+                            <h3>Priority Alert</h3>
+                        </div>
+                        <div class="alert-subtitle">Action Required</div>
+                        <p class="alert-text" id="priority-alert-text">
+                            High predator activity detected near human settlements in Northern Quadrant. Confidence score 94%.
+                        </p>
+                        <span class="alert-tag">Predator Alert</span>
+                        <div style="font-size:0.82rem;color:var(--text-muted);margin-top:8px;">Zone N-7</div>
+                        <button class="dispatch-btn">🚨 Dispatch Ranger Unit</button>
+                    </div>
+                </div>
+
+                <!-- Migration Pattern -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Migration Pattern Analysis</h3>
+                        <a href="#" class="text-accent" style="font-size:0.82rem;">Details ›</a>
+                    </div>
+                    <div class="card-body">
+                        <p style="font-size:0.88rem;font-weight:600;margin-bottom:4px;">Wildebeest Herd Alpha</p>
+                        <p style="font-size:0.82rem;color:var(--text-muted);">Tracking 42 individuals across Sectors 2B–5D. Movement consistent with seasonal migration patterns.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Chat -->
+            <div class="card chat-panel">
+                <div class="chat-header">
+                    <div>
+                        <div class="chat-title">WildVision Analyst</div>
+                        <div class="chat-status"><span class="live-dot"></span> YOLOv8 Core Active</div>
+                    </div>
+                    <span style="font-size:1.1rem;color:var(--text-muted);cursor:pointer;">⋮</span>
+                </div>
+
+                <div class="chat-messages" id="chat-messages">
+                    <div class="chat-msg assistant">
+                        Monitoring systems are online. I've detected recent wildlife activity across multiple sectors. How can I assist you with the data today?
+                        <div class="msg-time">Session initialized</div>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <button class="quick-action-btn" onclick="sendQuickChat('Explain YOLOv8 results')">Explain YOLOv8 results</button>
+                    <button class="quick-action-btn" onclick="sendQuickChat('Show behavioral patterns')">Show behavioral patterns</button>
+                    <button class="quick-action-btn" onclick="sendQuickChat('Show detection summary')">Detection summary</button>
+                </div>
+
+                <div class="chat-input-area">
+                    <input type="text" id="chat-input" placeholder="Ask the AI analyst..." onkeydown="if(event.key==='Enter')sendChat()">
+                    <button onclick="sendChat()">Send</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+         PAGE 6: WILDLIFE INSIGHTS
+         ═══════════════════════════════════════ -->
+    <section class="page" data-page="insights" id="page-insights">
+        <div class="page-header">
+            <div>
+                <h1>Wildlife Insights</h1>
+                <p>Species profiles, behavioral analysis, and population data from AI detections.</p>
+            </div>
+        </div>
+
+        <div class="insights-grid" id="insights-grid">
+            <!-- Populated by JS -->
+            <div class="loading-overlay"><div class="spinner"></div><span>Loading species data...</span></div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+         PAGE 7: CONSERVATION RECOMMENDATIONS
+         ═══════════════════════════════════════ -->
+    <section class="page" data-page="conservation" id="page-conservation">
+        <div class="page-header">
+            <div>
+                <h1>Conservation Recommendations</h1>
+                <p>AI-generated conservation actions based on detection patterns and ecological analysis.</p>
+            </div>
+        </div>
+
+        <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);">
+            <div class="stat-card">
+                <div class="stat-icon green">🌍</div>
+                <div class="stat-label">Conservation Score</div>
+                <div class="stat-value text-accent">87</div>
+                <div class="stat-sub">Good — Room for improvement</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon amber">⚠️</div>
+                <div class="stat-label">Active Alerts</div>
+                <div class="stat-value" id="cons-alerts">3</div>
+                <div class="stat-sub">Requires attention</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon blue">📋</div>
+                <div class="stat-label">Action Items</div>
+                <div class="stat-value">7</div>
+                <div class="stat-sub">2 high priority</div>
+            </div>
+        </div>
+
+        <div class="conservation-grid mt-20" id="conservation-list">
+            <!-- Populated by JS -->
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+         PAGE 8: MODEL PERFORMANCE
+         ═══════════════════════════════════════ -->
+    <section class="page" data-page="performance" id="page-performance">
+        <div class="page-header">
+            <div>
+                <h1>Model Performance</h1>
+                <p>Detailed evaluation metrics for the YOLOv8 wildlife detection model.</p>
+            </div>
+        </div>
+
+        <!-- Experiment Comparison -->
+        <div class="experiment-comparison" id="experiment-comparison">
+            <div class="exp-card">
+                <h3>Experiment 1 — 50 Epochs</h3>
+                <div id="exp1-metrics"><div class="loading-overlay"><div class="spinner"></div></div></div>
+            </div>
+            <div class="exp-card">
+                <h3>Experiment 2 — 25 Extended Epochs</h3>
+                <div id="exp2-metrics"><div class="loading-overlay"><div class="spinner"></div></div></div>
+            </div>
+        </div>
+
+        <!-- Metric Images -->
+        <div class="performance-grid mt-20" id="perf-images">
+            <div class="metric-image-card">
+                <div class="card-header"><h3>Confusion Matrix (Normalized)</h3></div>
+                <img src="/metrics/confusion_matrix_normalized.png" alt="Confusion Matrix" onerror="this.src='/metrics/confusion_matrix.png'">
+            </div>
+            <div class="metric-image-card">
+                <div class="card-header"><h3>F1 Confidence Curve</h3></div>
+                <img src="/metrics/BoxF1_curve.png" alt="F1 Curve">
+            </div>
+            <div class="metric-image-card">
+                <div class="card-header"><h3>Precision-Recall Curve</h3></div>
+                <img src="/metrics/BoxPR_curve.png" alt="PR Curve">
+            </div>
+            <div class="metric-image-card">
+                <div class="card-header"><h3>Training Results</h3></div>
+                <img src="/metrics/results.png" alt="Training Results">
+            </div>
+        </div>
+
+        <!-- Training Progress Chart -->
+        <div class="card mt-20">
+            <div class="card-header"><h3>Training Progress — mAP@50 Over Epochs</h3></div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="chart-training-progress" width="800" height="280"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+         PAGE 9: REPORTS
+         ═══════════════════════════════════════ -->
+    <section class="page" data-page="reports" id="page-reports">
+        <div class="page-header">
+            <div>
+                <h1>Reports</h1>
+                <p>Generate, view, and export detection reports and analytics summaries.</p>
+            </div>
+        </div>
+
+        <div class="reports-layout">
+            <!-- Generate Report Form -->
+            <div class="card">
+                <div class="card-header"><h3>Generate New Report</h3></div>
+                <div class="report-form">
+                    <div class="form-group">
+                        <label>Report Title</label>
+                        <input type="text" class="form-control" id="report-title" placeholder="e.g., Weekly Detection Summary">
+                    </div>
+                    <div class="form-group">
+                        <label>Report Type</label>
+                        <select class="form-control" id="report-type">
+                            <option value="summary">Summary Report</option>
+                            <option value="detailed">Detailed Analysis</option>
+                            <option value="species">Species Report</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Species Filter</label>
+                        <select class="form-control" id="report-species">
+                            <option value="all">All Species</option>
+                            <option value="lion">African Lion</option>
+                            <option value="elephant">Savanna Elephant</option>
+                            <option value="tiger">Bengal Tiger</option>
+                            <option value="buffalo">Cape Buffalo</option>
+                            <option value="zebra">Plains Zebra</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Date From</label>
+                        <input type="date" class="form-control" id="report-date-from">
+                    </div>
+                    <div class="form-group">
+                        <label>Date To</label>
+                        <input type="date" class="form-control" id="report-date-to">
+                    </div>
+                    <button class="btn btn-primary w-full" onclick="generateReport()">📋 Generate Report</button>
+                </div>
+            </div>
+
+            <!-- Report History -->
+            <div class="card">
+                <div class="card-header"><h3>Report History</h3></div>
+                <div class="report-history" id="report-history">
+                    <div class="loading-overlay"><div class="spinner"></div><span>Loading reports...</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+         PAGE 10: SETTINGS
+         ═══════════════════════════════════════ -->
+    <section class="page" data-page="settings" id="page-settings">
+        <div class="page-header">
+            <div>
+                <h1>Settings</h1>
+                <p>Configure model parameters, database management, and display preferences.</p>
+            </div>
+        </div>
+
+        <div class="settings-grid">
+            <!-- Model Configuration -->
+            <div class="settings-section">
+                <h3>🤖 Model Configuration</h3>
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h4>Active Model</h4>
+                        <p>Currently loaded YOLO architecture</p>
+                    </div>
+                    <span class="badge badge-green">YOLOv8n</span>
+                </div>
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h4>Confidence Threshold</h4>
+                        <p>Minimum confidence for detections</p>
+                    </div>
+                    <div>
+                        <div class="threshold-display">
+                            <span class="threshold-value" id="settings-conf-val">25%</span>
+                        </div>
+                    </div>
+                </div>
+                <input type="range" id="settings-conf-slider" min="1" max="100" value="25" style="margin-top:8px;">
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h4>Image Size</h4>
+                        <p>Input resolution for inference</p>
+                    </div>
+                    <span style="font-weight:600;">320×320</span>
+                </div>
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h4>Total Epochs Trained</h4>
+                        <p>Combined training history</p>
+                    </div>
+                    <span style="font-weight:600;">75 (50 + 25)</span>
+                </div>
+            </div>
+
+            <!-- Database Management -->
+            <div class="settings-section">
+                <h3>🗄️ Database Management</h3>
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h4>Database Engine</h4>
+                        <p>Persistent storage backend</p>
+                    </div>
+                    <span class="badge badge-blue">SQLite</span>
+                </div>
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h4>Total Records</h4>
+                        <p>Detections stored in database</p>
+                    </div>
+                    <span style="font-weight:600;" id="settings-db-count">—</span>
+                </div>
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h4>Auto-Save Results</h4>
+                        <p>Automatically save all predictions</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="settings-auto-save" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div style="margin-top:16px;display:flex;gap:10px;">
+                    <button class="btn btn-outline" onclick="exportDetections()">⬇ Export Data</button>
+                    <button class="btn btn-danger" onclick="clearDatabase()">🗑️ Clear Detections</button>
+                </div>
+            </div>
+
+            <!-- Display Preferences -->
+            <div class="settings-section">
+                <h3>🎨 Display Preferences</h3>
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h4>Notifications</h4>
+                        <p>Show detection alerts</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="settings-notifications" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h4>Theme</h4>
+                        <p>Dashboard color scheme</p>
+                    </div>
+                    <span class="badge badge-green">Dark Emerald</span>
+                </div>
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h4>Sidebar Position</h4>
+                        <p>Navigation panel placement</p>
+                    </div>
+                    <span style="font-weight:600;">Left</span>
+                </div>
+            </div>
+
+            <!-- System Info -->
+            <div class="settings-section">
+                <h3>ℹ️ System Information</h3>
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h4>Application</h4>
+                        <p>WildVision AI Enterprise Monitoring</p>
+                    </div>
+                    <span style="font-weight:600;">v2.0</span>
+                </div>
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h4>Model Architecture</h4>
+                        <p>Ultralytics YOLO v8 Nano</p>
+                    </div>
+                    <span style="font-weight:600;">YOLOv8n</span>
+                </div>
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h4>Dataset</h4>
+                        <p>Savannah Ecosystem (5 species)</p>
+                    </div>
+                    <span style="font-weight:600;">10,000 imgs</span>
+                </div>
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h4>Backend</h4>
+                        <p>Python Flask + SQLite</p>
+                    </div>
+                    <span class="badge badge-green">Online</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    </div><!-- /content-area -->
+</main>
+</div><!-- /app-container -->
+
+<script src="/static/script.js"></script>
+</body>
+</html>
